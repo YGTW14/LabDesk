@@ -1,0 +1,252 @@
+{
+  "crud": {
+    "insert_one": {
+      "$oid": "6b09a16c8b43256683904abf"
+    },
+    "insert_many": [
+      {
+        "$oid": "6b09a16c8b43256683904ac0"
+      },
+      {
+        "$oid": "6b09a16c8b43256683904ac1"
+      }
+    ],
+    "find_equality_projection": [
+      {
+        "code": "T1"
+      },
+      {
+        "code": "T2"
+      },
+      {
+        "code": "T3"
+      }
+    ],
+    "update_one": 1,
+    "update_many": 2,
+    "replace_one": 1,
+    "after_writes": [
+      {
+        "code": "T1R",
+        "active": false
+      },
+      {
+        "code": "T2",
+        "active": true,
+        "checked": true
+      },
+      {
+        "code": "T3",
+        "active": true,
+        "checked": true
+      }
+    ],
+    "delete_one": 1,
+    "delete_many": 2
+  },
+  "indexes": {
+    "equipment": {
+      "_id_": {
+        "v": 2,
+        "key": [
+          [
+            "_id",
+            1
+          ]
+        ]
+      },
+      "asset_code_unique": {
+        "v": 2,
+        "key": [
+          [
+            "asset_code",
+            1
+          ]
+        ],
+        "unique": true
+      },
+      "catalog_active_name": {
+        "v": 2,
+        "key": [
+          [
+            "active",
+            1
+          ],
+          [
+            "name",
+            1
+          ]
+        ]
+      }
+    },
+    "bookings": {
+      "_id_": {
+        "v": 2,
+        "key": [
+          [
+            "_id",
+            1
+          ]
+        ]
+      },
+      "bookings_user_created": {
+        "v": 2,
+        "key": [
+          [
+            "user_id",
+            1
+          ],
+          [
+            "created_at",
+            -1
+          ]
+        ]
+      },
+      "bookings_status_day": {
+        "v": 2,
+        "key": [
+          [
+            "status",
+            1
+          ],
+          [
+            "day",
+            1
+          ]
+        ]
+      },
+      "one_approval_per_asset_day": {
+        "v": 2,
+        "key": [
+          [
+            "equipment_id",
+            1
+          ],
+          [
+            "day",
+            1
+          ]
+        ],
+        "unique": true,
+        "partialFilterExpression": {
+          "status": "approved"
+        }
+      }
+    }
+  },
+  "catalogue": {
+    "query": {
+      "find": "equipment",
+      "filter": {
+        "active": true
+      },
+      "projection": {
+        "name": 1,
+        "asset_code": 1,
+        "details": 1,
+        "active": 1
+      },
+      "sort": {
+        "name": 1
+      },
+      "$db": "labdesk_verification"
+    },
+    "winningPlan": {
+      "isCached": false,
+      "stage": "PROJECTION_SIMPLE",
+      "transformBy": {
+        "name": 1,
+        "asset_code": 1,
+        "details": 1,
+        "active": 1
+      },
+      "inputStage": {
+        "stage": "FETCH",
+        "inputStage": {
+          "stage": "IXSCAN",
+          "keyPattern": {
+            "active": 1,
+            "name": 1
+          },
+          "indexName": "catalog_active_name",
+          "isMultiKey": false,
+          "multiKeyPaths": {
+            "active": [],
+            "name": []
+          },
+          "isUnique": false,
+          "isSparse": false,
+          "isPartial": false,
+          "indexVersion": 2,
+          "direction": "forward",
+          "indexBounds": {
+            "active": [
+              "[true, true]"
+            ],
+            "name": [
+              "[MinKey, MaxKey]"
+            ]
+          }
+        }
+      }
+    },
+    "executionStats": {
+      "nReturned": 5,
+      "totalDocsExamined": 5,
+      "totalKeysExamined": 5,
+      "executionTimeMillis": 0
+    }
+  },
+  "my_bookings": {
+    "query": {
+      "find": "bookings",
+      "filter": {
+        "user_id": 2
+      },
+      "sort": {
+        "created_at": -1
+      },
+      "$db": "labdesk_verification"
+    },
+    "winningPlan": {
+      "isCached": false,
+      "stage": "FETCH",
+      "inputStage": {
+        "stage": "IXSCAN",
+        "keyPattern": {
+          "user_id": 1,
+          "created_at": -1
+        },
+        "indexName": "bookings_user_created",
+        "isMultiKey": false,
+        "multiKeyPaths": {
+          "user_id": [],
+          "created_at": []
+        },
+        "isUnique": false,
+        "isSparse": false,
+        "isPartial": false,
+        "indexVersion": 2,
+        "direction": "forward",
+        "indexBounds": {
+          "user_id": [
+            "[2, 2]"
+          ],
+          "created_at": [
+            "[MaxKey, MinKey]"
+          ]
+        }
+      }
+    },
+    "executionStats": {
+      "nReturned": 1,
+      "totalDocsExamined": 1,
+      "totalKeysExamined": 1,
+      "executionTimeMillis": 0
+    }
+  },
+  "confirmed_result_sizes": [
+    5,
+    1
+  ]
+}
